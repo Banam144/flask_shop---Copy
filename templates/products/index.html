@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Sản phẩm - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-grid-3x3-gap"></i> Danh sách sản phẩm</h2>
+    
+    <!-- Filter -->
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control" 
+                   placeholder="Tìm kiếm sản phẩm..." value="{{ search_query or '' }}">
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">Tất cả danh mục</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Tìm kiếm</button>
+        </div>
+        {% if search_query or selected_category %}
+        <div class="col-md-2">
+            <a href="{{ url_for('products.index') }}" class="btn btn-outline-secondary w-100">Xóa lọc</a>
+        </div>
+        {% endif %}
+    </form>
+    
+    <!-- Products -->
+    {% if products %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for product in products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                {% if product.image %}
+                <img src="{{ product.image }}" class="card-img-top" alt="{{ product.name }}" 
+                     style="height: 180px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                     style="height: 180px;">
+                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body d-flex flex-column">
+                    {% if product.category %}
+                    <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+                    {% endif %}
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description[:80] if product.description }}{% if product.description and product.description|length > 80 %}...{% endif %}</p>
+                    
+                    <div class="mt-auto">
+                        <p class="text-primary fw-bold mb-2">{{ "{:,.0f}".format(product.price) }}đ</p>
+                        {% if product.stock > 0 %}
+                        <span class="badge bg-success mb-2"><i class="bi bi-check-circle"></i> Còn {{ product.stock }}</span>
+                        {% else %}
+                        <span class="badge bg-danger mb-2"><i class="bi bi-x-circle"></i> Hết hàng</span>
+                        {% endif %}
+                        <a href="{{ url_for('products.detail', product_id=product.id) }}" 
+                           class="btn btn-outline-primary btn-sm w-100 mt-2">
+                            <i class="bi bi-eye"></i> Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> Không tìm thấy sản phẩm nào.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

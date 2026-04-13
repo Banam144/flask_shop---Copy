@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Ví của tôi - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-wallet2"></i> Ví của tôi</h2>
+
+    <!-- Số dư -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Số dư ví</p>
+                            <h2 class="mb-0">{{ "{:,.0f}".format(user.balance) }} <small>VND</small></h2>
+                        </div>
+                        <div>
+                            <i class="bi bi-wallet2" style="font-size: 3rem; opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-primary bg-opacity-75">
+                    <a href="{{ url_for('wallet.deposit') }}" class="btn btn-light w-100">
+                        <i class="bi bi-plus-circle"></i> Nạp tiền
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-info-circle"></i> Thông tin ví</h5>
+                    <hr>
+                    <p class="mb-2">
+                        <strong>Tài khoản:</strong> {{ user.username }}
+                    </p>
+                    <p class="mb-2">
+                        <strong>Email:</strong> {{ user.email }}
+                    </p>
+                    <p class="mb-0">
+                        <strong>Tổng đã nạp:</strong> 
+                        <span class="text-success">{{ "{:,.0f}".format(total_deposited) }} VND</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giao dịch gần đây -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Giao dịch gần đây</h5>
+            <a href="{{ url_for('wallet.history') }}" class="btn btn-sm btn-outline-primary">
+                Xem tất cả <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        <div class="card-body">
+            {% if recent_transactions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã GD</th>
+                            <th>Ngày</th>
+                            <th>Nội dung</th>
+                            <th>Số tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_transactions %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ tx.transaction_code }}</span></td>
+                            <td>{{ tx.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td><code>{{ tx.description }}</code></td>
+                            <td class="text-success fw-bold">+{{ "{:,.0f}".format(tx.amount) }}đ</td>
+                            <td>
+                                {% if tx.status == 'completed' %}
+                                <span class="badge bg-success">Thành công</span>
+                                {% elif tx.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                {% elif tx.status == 'cancelled' %}
+                                <span class="badge bg-danger">Đã hủy</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ tx.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                <p class="mt-2">Chưa có giao dịch nào.</p>
+                <a href="{{ url_for('wallet.deposit') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Nạp tiền ngay
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

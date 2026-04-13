@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Tài khoản của tôi - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Trang chủ</a></li>
+            <li class="breadcrumb-item active">Tài khoản</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h3 class="mb-0"><i class="bi bi-person-circle"></i> Tài khoản của tôi</h3>
+        <a href="{{ url_for('account.change_password') }}" class="btn btn-outline-primary">
+            <i class="bi bi-key"></i> Đổi mật khẩu
+        </a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin tài khoản</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tên đăng nhập:</strong> {{ current_user.username }}</p>
+                    <p><strong>Email:</strong> {{ current_user.email }}</p>
+                    <p><strong>Vai trò:</strong> {{ current_user.role }}</p>
+                    <p class="mb-0"><strong>Số dư ví:</strong> <span class="text-success fw-bold">{{ "{:,.0f}".format(current_user.balance) }}đ</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-key-fill"></i> API key</h5>
+                    <a href="{{ url_for('account.create_api_key') }}" class="btn btn-sm btn-light">
+                        <i class="bi bi-plus-circle"></i> Tạo mới
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if api_keys %}
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tên</th>
+                                    <th>Key</th>
+                                    <th>Dùng cuối</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for key in api_keys %}
+                                <tr>
+                                    <td>{{ key.name }}</td>
+                                    <td><code>{{ key.key_prefix }}...</code></td>
+                                    <td>
+                                        {% if key.last_used_at %}
+                                            {{ key.last_used_at.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                            <span class="text-muted">Chưa dùng</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ url_for('account.revoke_api_key', key_id=key.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning" onclick="return confirm('Thu hồi API key này?')">Thu hồi</button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('account.delete_api_key', key_id=key.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa API key này?')">Xóa</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Bạn chưa có API key nào.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> 5 lần đăng nhập gần nhất</h5>
+        </div>
+        <div class="card-body">
+            {% if login_histories %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>IP</th>
+                            <th>Trình duyệt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for login in login_histories %}
+                        <tr>
+                            <td>{{ login.login_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                            <td><code>{{ login.ip_address or 'N/A' }}</code></td>
+                            <td class="text-truncate-2">{{ login.user_agent or 'Không xác định' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Chưa có lịch sử đăng nhập nào được ghi nhận.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

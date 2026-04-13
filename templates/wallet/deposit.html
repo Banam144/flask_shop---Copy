@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Nạp tiền - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('wallet.index') }}">Ví</a></li>
+            <li class="breadcrumb-item active">Nạp tiền</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-qr-code"></i> Nạp tiền qua VietQR</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Thông tin tài khoản MB Bank -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-bank fs-3 me-3"></i>
+                            <div>
+                                <strong>MB Bank</strong><br>
+                                <span>Tài khoản: <strong>0002092885414</strong></span><br>
+                                <span>Tên: <strong>Nguyen Duy Anh</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form nạp tiền -->
+                    <form method="POST" action="{{ url_for('wallet.deposit') }}">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.amount.label(class="form-label") }}
+                            <div class="input-group mb-2">
+                                {{ form.amount(class="form-control form-control-lg",
+                                   placeholder="Nhập số tiền",
+                                   oninput="formatAmount(this)") }}
+                                <span class="input-group-text">VND</span>
+                            </div>
+                            {% if form.amount.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.amount.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Số tiền tối thiểu: <strong>10,000 VND</strong>
+                            </div>
+                        </div>
+
+                        <!-- Quick amounts -->
+                        <div class="mb-4">
+                            <label class="form-label">Chọn nhanh:</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button type="button" class="btn btn-outline-primary" onclick="setAmount(50000)">50,000đ</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="setAmount(100000)">100,000đ</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="setAmount(200000)">200,000đ</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="setAmount(500000)">500,000đ</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="setAmount(1000000)">1,000,000đ</button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-qr-code"></i> Tạo mã QR
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="bi bi-question-circle"></i> Hướng dẫn nạp tiền</h6>
+                    <ol class="mb-0">
+                        <li>Nhập số tiền muốn nạp</li>
+                        <li>Click "Tạo mã QR" để tạo mã VietQR</li>
+                        <li>Quét mã QR bằng ứng dụng ngân hàng của bạn</li>
+                        <li>Chuyển khoản đúng số tiền và nội dung được hiển thị</li>
+                        <li>Sau khi chuyển khoản thành công, số dư ví sẽ được cộng tự động</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setAmount(amount) {
+    document.getElementById('amount').value = amount;
+}
+
+function formatAmount(input) {
+    // Remove non-numeric characters
+    let value = input.value.replace(/[^0-9]/g, '');
+    input.value = value;
+}
+</script>
+{% endblock %}

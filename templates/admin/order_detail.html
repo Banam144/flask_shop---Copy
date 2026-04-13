@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ order.order_code }} - NguyenMMO Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.orders') }}">Đơn hàng</a></li>
+            <li class="breadcrumb-item active">{{ order.order_code }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ order.order_code }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Khách hàng</p>
+                            <p class="fw-bold">{{ order.user.username }}</p>
+                            <p class="small text-muted">{{ order.user.email }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Ngày đặt</p>
+                            <p class="fw-bold">{{ order.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p class="text-muted mb-1">Tổng tiền</p>
+                            <p class="text-primary fw-bold fs-4">{{ "{:,.0f}".format(order.total_amount) }}đ</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Update Status -->
+                    <form method="POST" action="{{ url_for('admin.update_order_status', order_id=order.id) }}" class="mb-4">
+                        <div class="row align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label">Trạng thái đơn hàng</label>
+                                <select name="status" class="form-select">
+                                    <option value="pending" {% if order.status=='pending' %}selected{% endif %}>Chờ xác nhận</option>
+                                    <option value="confirmed" {% if order.status=='confirmed' %}selected{% endif %}>Đã xác nhận</option>
+                                    <option value="shipped" {% if order.status=='shipped' %}selected{% endif %}>Đang giao</option>
+                                    <option value="delivered" {% if order.status=='delivered' %}selected{% endif %}>Đã giao</option>
+                                    <option value="cancelled" {% if order.status=='cancelled' %}selected{% endif %}>Đã hủy</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-check"></i> Cập nhật
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <h6 class="border-bottom pb-2 mb-3">Chi tiết đơn hàng</h6>
+                    
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr>
+                                <td>{{ item.product_name }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">{{ "{:,.0f}".format(item.price_at_purchase) }}đ</td>
+                                <td class="text-end">{{ "{:,.0f}".format(item.subtotal) }}đ</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                                <td class="text-end text-primary fw-bold">{{ "{:,.0f}".format(order.total_amount) }}đ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            
+            <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

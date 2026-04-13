@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Đơn hàng - NguyenMMO Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-receipt"></i> Quản lý Đơn hàng</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            {% if orders.items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đặt</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders.items %}
+                        <tr>
+                            <td><span class="badge bg-dark">{{ order.order_code }}</span></td>
+                            <td>
+                                <strong>{{ order.user.username }}</strong>
+                                <div class="small text-muted">{{ order.user.email }}</div>
+                            </td>
+                            <td>
+                                {% for item in order.items %}
+                                <div class="small">{{ item.product_name }} x{{ item.quantity }}</div>
+                                {% endfor %}
+                            </td>
+                            <td class="text-end text-primary fw-bold">{{ "{:,.0f}".format(order.total_amount) }}đ</td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Chờ xác nhận</span>
+                                {% elif order.status == 'confirmed' %}
+                                <span class="badge bg-info">Đã xác nhận</span>
+                                {% elif order.status == 'shipped' %}
+                                <span class="badge bg-primary">Đang giao</span>
+                                {% elif order.status == 'delivered' %}
+                                <span class="badge bg-success">Đã giao</span>
+                                {% elif order.status == 'cancelled' %}
+                                <span class="badge bg-danger">Đã hủy</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.order_detail', order_id=order.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if orders.pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if orders.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.orders', page=orders.prev_num) }}">Trước</a>
+                    </li>
+                    {% endif %}
+                    {% for p in range(1, orders.pages + 1) %}
+                    <li class="page-item {% if orders.page == p %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin.orders', page=p) }}">{{ p }}</a>
+                    </li>
+                    {% endfor %}
+                    {% if orders.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.orders', page=orders.next_num) }}">Sau</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                <p class="mt-2">Chưa có đơn hàng nào.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

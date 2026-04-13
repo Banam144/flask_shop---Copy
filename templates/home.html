@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Trang chủ - NguyenMMO{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5 mb-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-4 fw-bold mb-3">Chào mừng đến NguyenMMO</h1>
+                <p class="lead mb-4">Khám phá các sản phẩm công nghệ chất lượng với giá cả hợp lý.</p>
+                <a href="{{ url_for('products.index') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-bag"></i> Xem sản phẩm
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="container mb-4">
+    <div class="row">
+        <div class="col-md-8">
+            <form method="GET" action="{{ url_for('main.home') }}" class="d-flex gap-2">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="Tìm kiếm sản phẩm..." value="{{ search_query or '' }}">
+                <select name="category" class="form-select" style="max-width: 200px;">
+                    <option value="">Tất cả danh mục</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> Tìm
+                </button>
+                {% if search_query or selected_category %}
+                <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">Xóa lọc</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Products Grid -->
+<section class="container">
+    <h2 class="mb-4">
+        <i class="bi bi-grid-3x3-gap"></i> Sản phẩm nổi bật
+        {% if selected_category %}- {{ selected_category }}{% endif %}
+    </h2>
+    
+    {% if products %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for product in products %}
+        <div class="col">
+            <div class="card h-100 product-card">
+                {% if product.image %}
+                <img src="{{ product.image }}" class="card-img-top" alt="{{ product.name }}" 
+                     style="height: 180px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                     style="height: 180px;">
+                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                
+                <div class="card-body d-flex flex-column">
+                    {% if product.category %}
+                    <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+                    {% endif %}
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}</p>
+                    
+                    <div class="mt-auto">
+                        <p class="text-primary fw-bold mb-2">{{ "{:,.0f}".format(product.price) }}đ</p>
+                        {% if product.stock > 0 %}
+                        <span class="badge bg-success mb-2">
+                            <i class="bi bi-check-circle"></i> Còn {{ product.stock }} cái
+                        </span>
+                        {% else %}
+                        <span class="badge bg-danger mb-2">
+                            <i class="bi bi-x-circle"></i> Hết hàng
+                        </span>
+                        {% endif %}
+                        <br>
+                        <a href="{{ url_for('products.detail', product_id=product.id) }}" 
+                           class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-eye"></i> Xem chi tiết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> Không tìm thấy sản phẩm nào.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Lỗi Server</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="d-flex align-items-center justify-content-center" style="height: 100vh;">
+    <div class="text-center">
+        <h1 class="display-1 text-danger">500</h1>
+        <h2>Lỗi Server</h2>
+        <p class="text-muted">Đã xảy ra lỗi phía server. Vui lòng thử lại sau.</p>
+        <a href="{{ url_for('main.home') }}" class="btn btn-primary">
+            <i class="bi bi-house"></i> Quay về trang chủ
+        </a>
+    </div>
+</body>
+</html>

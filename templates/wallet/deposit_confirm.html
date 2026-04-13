@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+
+{% block title %}Xác nhận nạp tiền - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('wallet.index') }}">Ví</a></li>
+            <li class="breadcrumb-item active">Xác nhận nạp tiền</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- QR Code -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-qr-code"></i> Quét mã QR để thanh toán</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if transaction.qr_url %}
+                    <img src="{{ transaction.qr_url }}" alt="VietQR Code" class="img-fluid" style="max-width: 300px;">
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Không thể tạo mã QR. Vui lòng thử lại.
+                    </div>
+                    {% endif %}
+
+                    {% if transaction.status == 'pending' %}
+                    <div class="alert alert-warning mt-3" id="countdown-alert">
+                        <i class="bi bi-clock"></i>
+                        <strong>Thời gian còn lại: <span id="countdown">{{ transaction.time_remaining }}</span> giây</strong>
+                    </div>
+                    {% elif transaction.status == 'completed' %}
+                    <div class="alert alert-success mt-3">
+                        <i class="bi bi-check-circle"></i>
+                        <strong>Đã hoàn thành!</strong>
+                    </div>
+                    {% elif transaction.status == 'expired' %}
+                    <div class="alert alert-danger mt-3">
+                        <i class="bi bi-x-circle"></i>
+                        <strong>Đã hết hạn!</strong> Mã QR không còn valid.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin giao dịch -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-receipt"></i> Thông tin giao dịch</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Mã giao dịch:</strong></td>
+                            <td><span class="badge bg-secondary">{{ transaction.transaction_code }}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngân hàng:</strong></td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" id="bank_name" value="MB Bank" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('bank_name')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Số tài khoản:</strong></td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" id="account_no" value="0002092885414" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('account_no')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tên tài khoản:</strong></td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control" id="account_name" value="Nguyen Duy Anh" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('account_name')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Số tiền:</strong></td>
+                            <td class="text-primary fs-4 fw-bold">{{ "{:,.0f}".format(transaction.amount) }} VND</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nội dung chuyển khoản:</strong></td>
+                            <td>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" class="form-control fw-bold" id="description" value="{{ transaction.description }}" readonly>
+                                    <button class="btn btn-outline-primary" type="button" onclick="copyToClipboard('description')">
+                                        <i class="bi bi-clipboard"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">Copy và dán nội dung này khi chuyển khoản</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trạng thái:</strong></td>
+                            <td>
+                                {% if transaction.status == 'pending' %}
+                                <span id="transaction-status-badge" class="badge bg-warning text-dark">Chờ xử lý</span>
+                                {% elif transaction.status == 'completed' %}
+                                <span id="transaction-status-badge" class="badge bg-success">Thành công</span>
+                                {% elif transaction.status == 'cancelled' %}
+                                <span id="transaction-status-badge" class="badge bg-danger">Đã hủy</span>
+                                {% elif transaction.status == 'expired' %}
+                                <span id="transaction-status-badge" class="badge bg-secondary">Hết hạn</span>
+                                {% else %}
+                                <span id="transaction-status-badge" class="badge bg-secondary">{{ transaction.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ngày tạo:</strong></td>
+                            <td>{{ transaction.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                        </tr>
+                    </table>
+
+                    {% if transaction.status == 'pending' %}
+                    <hr>
+                    <div class="d-grid gap-2">
+                        <div id="payment-status-container" class="alert alert-info text-center mb-0">
+                            <div class="spinner-border spinner-border-sm me-2" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <strong>Hệ thống đang tự động kiểm tra thanh toán</strong>
+                            <p class="small text-muted mt-2 mb-0">Sau khi chuyển khoản đúng nội dung và số tiền, ví sẽ được cộng tự động.</p>
+                        </div>
+                        <form method="POST" action="{{ url_for('wallet.deposit_cancel', transaction_id=transaction.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline-secondary w-100" onclick="return confirm('Bạn có chắc muốn hủy?')">
+                                <i class="bi bi-x-circle"></i> Hủy
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <hr>
+                    <a href="{{ url_for('wallet.deposit') }}" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Nạp thêm
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Cảnh báo -->
+            <div class="alert alert-warning mt-3">
+                <h6><i class="bi bi-exclamation-triangle"></i> Lưu ý quan trọng:</h6>
+                <ul class="mb-0 small">
+                    <li>Nội dung chuyển khoản phải <strong>chính xác</strong> như trên (có NDA đầu tiên)</li>
+                    <li>Số tiền chuyển khoản phải <strong>đúng</strong> với số tiền nạp</li>
+                    <li>Hệ thống sẽ <strong>tự động kiểm tra</strong> và cộng tiền vào ví khi phát hiện giao dịch hợp lệ</li>
+                    <li>Mã QR sẽ <strong>hết hạn sau 5 phút</strong></li>
+                    <li>Nếu nội dung hoặc số tiền không đúng, giao dịch sẽ không được xử lý</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let timeRemaining = {{ transaction.time_remaining if transaction.status == 'pending' else 0 }};
+const transactionId = {{ transaction.id }};
+let countdownInterval = null;
+let paymentPollingInterval = null;
+
+function stopAutoCheck() {
+    if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+    }
+
+    if (paymentPollingInterval) {
+        clearInterval(paymentPollingInterval);
+        paymentPollingInterval = null;
+    }
+}
+
+function formatMoney(amount) {
+    return new Intl.NumberFormat('vi-VN').format(amount || 0);
+}
+
+function showExpiredState() {
+    const countdownAlert = document.getElementById('countdown-alert');
+    if (countdownAlert) {
+        countdownAlert.className = 'alert alert-danger mt-3';
+        countdownAlert.innerHTML = '<i class="bi bi-x-circle"></i> <strong>Đã hết hạn!</strong> Mã QR không còn valid.';
+    }
+
+    const statusBadge = document.getElementById('transaction-status-badge');
+    if (statusBadge) {
+        statusBadge.className = 'badge bg-secondary';
+        statusBadge.textContent = 'Hết hạn';
+    }
+
+    const statusContainer = document.getElementById('payment-status-container');
+    if (statusContainer) {
+        statusContainer.className = 'alert alert-danger text-center mb-0';
+        statusContainer.innerHTML = '<i class="bi bi-x-circle"></i> Giao dịch đã hết hạn. Vui lòng tạo mã QR mới nếu muốn nạp tiếp.';
+    }
+}
+
+function showCancelledState() {
+    const statusBadge = document.getElementById('transaction-status-badge');
+    if (statusBadge) {
+        statusBadge.className = 'badge bg-danger';
+        statusBadge.textContent = 'Đã hủy';
+    }
+
+    const statusContainer = document.getElementById('payment-status-container');
+    if (statusContainer) {
+        statusContainer.className = 'alert alert-secondary text-center mb-0';
+        statusContainer.innerHTML = '<i class="bi bi-slash-circle"></i> Giao dịch đã bị hủy.';
+    }
+}
+
+function showCompletedState(data) {
+    const countdownAlert = document.getElementById('countdown-alert');
+    if (countdownAlert) {
+        countdownAlert.className = 'alert alert-success mt-3';
+        countdownAlert.innerHTML = '<i class="bi bi-check-circle"></i> <strong>Đã hoàn thành!</strong>';
+    }
+
+    const statusBadge = document.getElementById('transaction-status-badge');
+    if (statusBadge) {
+        statusBadge.className = 'badge bg-success';
+        statusBadge.textContent = 'Thành công';
+    }
+
+    const statusContainer = document.getElementById('payment-status-container');
+    if (statusContainer) {
+        statusContainer.className = 'alert alert-success text-center mb-0';
+        statusContainer.innerHTML = `
+            <i class="bi bi-check-circle fs-4 d-block mb-2"></i>
+            <strong>Thanh toán thành công</strong>
+            <div class="small mt-2">Đã cộng ${formatMoney(data.amount)} VND vào ví.</div>
+            <div class="small">Số dư mới: ${formatMoney(data.balance)} VND</div>
+        `;
+    }
+
+    const cancelForm = document.querySelector(`form[action="/wallet/deposit/cancel/${transactionId}"]`);
+    if (cancelForm) {
+        cancelForm.remove();
+    }
+}
+
+function checkExpiry() {
+    fetch(`/wallet/api/check-expiry/${transactionId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.expired || data.status === 'expired') {
+                timeRemaining = 0;
+                stopAutoCheck();
+                showExpiredState();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+function checkPaymentStatus() {
+    fetch(`/wallet/api/check-payment/${transactionId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'completed') {
+                stopAutoCheck();
+                showCompletedState(data);
+                return;
+            }
+
+            if (data.status === 'expired') {
+                timeRemaining = 0;
+                stopAutoCheck();
+                showExpiredState();
+                return;
+            }
+
+            if (data.status === 'cancelled') {
+                stopAutoCheck();
+                showCancelledState();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+function updateCountdown() {
+    const countdownElement = document.getElementById('countdown');
+    const countdownAlert = document.getElementById('countdown-alert');
+
+    if (!countdownElement || !countdownAlert) {
+        return;
+    }
+
+    if (timeRemaining <= 0) {
+        countdownElement.textContent = '0';
+        stopAutoCheck();
+        showExpiredState();
+        return;
+    }
+
+    countdownElement.textContent = timeRemaining;
+
+    if (timeRemaining <= 60) {
+        countdownAlert.className = 'alert alert-danger mt-3';
+    } else if (timeRemaining <= 120) {
+        countdownAlert.className = 'alert alert-warning mt-3';
+    }
+
+    timeRemaining--;
+
+    if (timeRemaining % 10 === 0) {
+        checkExpiry();
+    }
+}
+
+function copyToClipboard(inputId) {
+    const text = document.getElementById(inputId).value;
+    navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(`[onclick="copyToClipboard('${inputId}')"]`);
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check"></i>';
+        btn.classList.remove('btn-outline-secondary', 'btn-outline-primary');
+        btn.classList.add('btn-success');
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('btn-success');
+            btn.classList.add(inputId === 'description' ? 'btn-outline-primary' : 'btn-outline-secondary');
+        }, 1500);
+    }).catch(err => {
+        console.error('Lỗi copy:', err);
+    });
+}
+
+if (timeRemaining > 0) {
+    countdownInterval = setInterval(updateCountdown, 1000);
+    paymentPollingInterval = setInterval(checkPaymentStatus, 3000);
+    checkPaymentStatus();
+}
+</script>
+{% endblock %}

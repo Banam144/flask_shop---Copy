@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - NguyenMMO Admin{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Tổng Users</p>
+                            <h3 class="mb-0">{{ total_users }}</h3>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-people" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-primary bg-opacity-10">
+                    <a href="{{ url_for('admin.users') }}" class="text-primary text-decoration-none small">
+                        Xem chi tiết <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Tổng Sản phẩm</p>
+                            <h3 class="mb-0">{{ total_products }}</h3>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-box-seam" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-success bg-opacity-10">
+                    <a href="{{ url_for('admin.products') }}" class="text-success text-decoration-none small">
+                        Xem chi tiết <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Tổng Đơn hàng</p>
+                            <h3 class="mb-0">{{ total_orders }}</h3>
+                        </div>
+                        <div class="text-warning">
+                            <i class="bi bi-receipt" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-warning bg-opacity-10">
+                    <a href="{{ url_for('admin.orders') }}" class="text-warning text-decoration-none small">
+                        Xem chi tiết <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <p class="text-muted mb-1">Tổng Doanh thu</p>
+                            <h3 class="mb-0">{{ "{:,.0f}".format(total_revenue) }}đ</h3>
+                        </div>
+                        <div class="text-danger">
+                            <i class="bi bi-currency-dollar" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-danger bg-opacity-10">
+                    <span class="text-danger small">Tổng doanh thu từ trước đến nay</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Top Products -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-trophy"></i> Top sản phẩm bán chạy
+                </div>
+                <div class="card-body">
+                    {% if top_products %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">Đã bán</th>
+                                <th class="text-end">Doanh thu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in top_products %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ p[0] }}</td>
+                                <td class="text-center">{{ p[1] }}</td>
+                                <td class="text-end text-primary">{{ "{:,.0f}".format(p[2]) }}đ</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted text-center">Chưa có dữ liệu</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Users -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-star"></i> Top khách hàng
+                </div>
+                <div class="card-body">
+                    {% if top_users %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Username</th>
+                                <th class="text-center">Đơn hàng</th>
+                                <th class="text-end">Tổng chi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in top_users %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ u[0] }}</td>
+                                <td class="text-center">{{ u[2] }}</td>
+                                <td class="text-end text-success">{{ "{:,.0f}".format(u[1]) }}đ</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted text-center">Chưa có dữ liệu</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-clock-history"></i> Đơn hàng gần đây
+        </div>
+        <div class="card-body">
+            {% if recent_orders %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày đặt</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in recent_orders %}
+                    <tr>
+                        <td><span class="badge bg-dark">{{ o.order_code }}</span></td>
+                        <td>{{ o.user.username }}</td>
+                        <td>{{ "{:,.0f}".format(o.total_amount) }}đ</td>
+                        <td>
+                            {% if o.status == 'pending' %}<span class="badge bg-warning text-dark">Chờ</span>
+                            {% elif o.status == 'confirmed' %}<span class="badge bg-info">Xác nhận</span>
+                            {% elif o.status == 'shipped' %}<span class="badge bg-primary">Giao</span>
+                            {% elif o.status == 'delivered' %}<span class="badge bg-success">Giao thành công</span>
+                            {% elif o.status == 'cancelled' %}<span class="badge bg-danger">Hủy</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ o.created_at.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted text-center">Chưa có đơn hàng nào.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

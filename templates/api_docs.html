@@ -1,0 +1,889 @@
+{% extends 'base.html' %}
+
+{% block title %}Tài liệu API - NguyenMMO{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4"><i class="bi bi-code-square"></i> Tài liệu API</h1>
+    
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle"></i>
+        <strong>Hướng dẫn:</strong> Tất cả API trả về dữ liệu dạng JSON.
+        Base URL: <code>http://127.0.0.1:5000/api</code>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="mb-4">
+        <div class="nav nav-pills flex-wrap" id="apiTabs" role="tablist">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#auth-api" type="button">
+                <i class="bi bi-shield-lock"></i> Xác thực
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#user-api" type="button">
+                <i class="bi bi-people"></i> User
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#product-api" type="button">
+                <i class="bi bi-box"></i> Sản phẩm
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#order-api" type="button">
+                <i class="bi bi-receipt"></i> Đơn hàng
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#stats-api" type="button">
+                <i class="bi bi-graph-up"></i> Thống kê
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#wallet-api" type="button">
+                <i class="bi bi-wallet2"></i> Ví & Nạp tiền
+            </button>
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#testing" type="button">
+                <i class="bi bi-play-circle"></i> Hướng dẫn test
+            </button>
+        </div>
+    </div>
+    
+    <div class="tab-content" id="apiTabContent">
+        
+        <!-- ============ AUTH API ============ -->
+        <div class="tab-pane fade show active" id="auth-api">
+            <h4 class="text-primary mb-3"><i class="bi bi-shield-lock"></i> API Xác thực</h4>
+            
+            <!-- Đăng ký -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/auth/register</strong> - Đăng ký tài khoản mới
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Tạo tài khoản người dùng mới trong hệ thống.</p>
+                    
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "username": "newuser",
+  "email": "user@example.com",
+  "password": "password123"
+}</code></pre>
+                    
+                    <h6>Response thành công (201):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Đăng ký thành công",
+  "data": {
+    "id": 5,
+    "username": "newuser",
+    "email": "user@example.com"
+  }
+}</code></pre>
+                    
+                    <h6>Response lỗi (400/409):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": false,
+  "message": "Tên đăng nhập đã tồn tại",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Đăng nhập -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/auth/login</strong> - Đăng nhập
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Đăng nhập bằng username hoặc email. Sau khi đăng nhập thành công, Flask session sẽ được tạo.</p>
+                    
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "username": "admin",
+  "password": "admin123"
+}</code></pre>
+                    
+                    <h6>Response thành công (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Đăng nhập thành công",
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@shop.com",
+    "role": "admin"
+  }
+}</code></pre>
+                    
+                    <h6>Response lỗi (401):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": false,
+  "message": "Tên đăng nhập hoặc mật khẩu không đúng",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Đăng xuất -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/auth/logout</strong> - Đăng xuất
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Đăng xuất người dùng hiện tại. Yêu cầu đã đăng nhập.</p>
+                    
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+                    
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Đăng xuất thành công",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Thông tin user hiện tại -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/auth/me</strong> - Lấy thông tin user hiện tại
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Lấy thông tin tài khoản đang đăng nhập. Yêu cầu đã đăng nhập.</p>
+                    
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+                    
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@shop.com",
+    "role": "admin",
+    "is_active": true
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============ USER API ============ -->
+        <div class="tab-pane fade" id="user-api">
+            <h4 class="text-success mb-3"><i class="bi bi-people"></i> API User</h4>
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Lưu ý:</strong> Các API User yêu cầu quyền Admin. Cần đăng nhập với tài khoản admin.
+            </div>
+            
+            <!-- Lấy danh sách user -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/users</strong> - Danh sách user (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Query Parameters:</h6>
+                    <ul>
+                        <li><code>page</code> - Số trang (mặc định: 1)</li>
+                        <li><code>per_page</code> - Số item/trang (mặc định: 10)</li>
+                    </ul>
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "username": "admin",
+        "email": "admin@shop.com",
+        "role": "admin",
+        "is_active": true,
+        "created_at": "2026-04-08T10:00:00"
+      }
+    ],
+    "total": 4,
+    "page": 1,
+    "pages": 1
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Lấy chi tiết user -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/users/&lt;id&gt;</strong> - Chi tiết user (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@shop.com",
+    "role": "admin",
+    "is_active": true,
+    "created_at": "2026-04-08T10:00:00"
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Tạo user -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/users</strong> - Tạo user mới (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "username": "newuser",
+  "email": "new@example.com",
+  "password": "password123",
+  "role": "user"
+}</code></pre>
+                    <h6>Response (201):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Tạo user thành công",
+  "data": {
+    "id": 5,
+    "username": "newuser",
+    "email": "new@example.com",
+    "role": "user"
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Cập nhật user -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">PUT</span>
+                    <strong>/api/users/&lt;id&gt;</strong> - Cập nhật user (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Request Body (JSON) - các trường tùy chọn:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "username": "updated_name",
+  "email": "updated@example.com",
+  "password": "newpassword",
+  "role": "admin",
+  "is_active": true
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Xóa user -->
+            <div class="card mb-4">
+                <div class="card-header bg-danger text-white">
+                    <span class="badge bg-light text-dark">DELETE</span>
+                    <strong>/api/users/&lt;id&gt;</strong> - Xóa user (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Xóa user thành công",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Khóa/Mở khóa user -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <span class="badge bg-dark text-light">POST</span>
+                    <strong>/api/users/&lt;id&gt;/toggle-status</strong> - Khóa/Mở khóa user (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Tài khoản đã khóa",
+  "data": {
+    "is_active": false
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============ PRODUCT API ============ -->
+        <div class="tab-pane fade" id="product-api">
+            <h4 class="text-info mb-3"><i class="bi bi-box"></i> API Sản phẩm</h4>
+            
+            <!-- Lấy danh sách sản phẩm -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/products</strong> - Danh sách sản phẩm
+                </div>
+                <div class="card-body">
+                    <h6>Query Parameters:</h6>
+                    <ul>
+                        <li><code>page</code> - Số trang (mặc định: 1)</li>
+                        <li><code>per_page</code> - Số item/trang (mặc định: 10)</li>
+                        <li><code>category</code> - Lọc theo danh mục</li>
+                        <li><code>search</code> - Tìm kiếm theo tên</li>
+                    </ul>
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "name": "Laptop Dell Inspiron 15",
+        "description": "Laptop văn phòng...",
+        "price": 15990000,
+        "stock": 25,
+        "category": "Laptop",
+        "created_at": "2026-04-08T10:00:00"
+      }
+    ],
+    "total": 10,
+    "page": 1,
+    "pages": 1
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Chi tiết sản phẩm -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/products/&lt;id&gt;</strong> - Chi tiết sản phẩm
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "id": 1,
+    "name": "Laptop Dell Inspiron 15",
+    "description": "Laptop văn phòng...",
+    "price": 15990000,
+    "stock": 25,
+    "category": "Laptop",
+    "is_in_stock": true,
+    "created_at": "2026-04-08T10:00:00"
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Tạo sản phẩm (Admin) -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/products</strong> - Tạo sản phẩm (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "name": "Tên sản phẩm",
+  "description": "Mô tả sản phẩm",
+  "price": 1000000,
+  "stock": 50,
+  "category": "Danh mục",
+  "image": "https://example.com/image.jpg"
+}</code></pre>
+                    <h6>Response (201):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Tạo sản phẩm thành công",
+  "data": {
+    "id": 11,
+    "name": "Tên sản phẩm",
+    "price": 1000000
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Cập nhật sản phẩm (Admin) -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <span class="badge bg-light text-dark">PUT</span>
+                    <strong>/api/products/&lt;id&gt;</strong> - Cập nhật sản phẩm (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Request Body (JSON) - các trường tùy chọn:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "name": "Tên mới",
+  "description": "Mô tả mới",
+  "price": 1500000,
+  "stock": 100,
+  "category": "Danh mục mới",
+  "image": "https://example.com/new-image.jpg"
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Xóa sản phẩm (Admin) -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <span class="badge bg-light text-dark">DELETE</span>
+                    <strong>/api/products/&lt;id&gt;</strong> - Xóa sản phẩm (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Xóa sản phẩm thành công",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============ ORDER API ============ -->
+        <div class="tab-pane fade" id="order-api">
+            <h4 class="text-warning mb-3"><i class="bi bi-receipt"></i> API Đơn hàng</h4>
+            
+            <!-- Tạo đơn hàng -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <span class="badge bg-dark text-light">POST</span>
+                    <strong>/api/orders</strong> - Tạo đơn hàng (Mua hàng)
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Tạo đơn hàng mới. Yêu cầu đã đăng nhập. Tự động trừ tồn kho.</p>
+                    
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "product_id": 1,
+  "quantity": 2
+}</code></pre>
+                    
+                    <h6>Response (201):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Đặt hàng thành công",
+  "data": {
+    "order_id": 5,
+    "order_code": "ORD-00005",
+    "total_amount": 31980000
+  }
+}</code></pre>
+                    
+                    <h6>Response lỗi (số lượng vượt tồn kho):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": false,
+  "message": "Sản phẩm chỉ còn 1 cái",
+  "data": null
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Đơn hàng của tôi -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <span class="badge bg-dark text-light">GET</span>
+                    <strong>/api/orders/my-orders</strong> - Đơn hàng của tôi
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Lấy danh sách đơn hàng của user đang đăng nhập.</p>
+                    
+                    <h6>Query Parameters:</h6>
+                    <ul>
+                        <li><code>page</code> - Số trang</li>
+                        <li><code>per_page</code> - Số item/trang</li>
+                    </ul>
+                    
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "order_code": "ORD-00001",
+        "total_amount": 15990000,
+        "status": "pending",
+        "created_at": "2026-04-08T10:00:00",
+        "items": [
+          {
+            "product_name": "Laptop Dell Inspiron 15",
+            "quantity": 1,
+            "price_at_purchase": 15990000,
+            "subtotal": 15990000
+          }
+        ]
+      }
+    ],
+    "total": 2,
+    "page": 1,
+    "pages": 1
+  }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- Chi tiết đơn hàng -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <span class="badge bg-dark text-light">GET</span>
+                    <strong>/api/orders/&lt;id&gt;</strong> - Chi tiết đơn hàng
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>User chỉ xem được đơn hàng của mình. Admin xem được tất cả.</p>
+                </div>
+            </div>
+            
+            <!-- Tất cả đơn hàng (Admin) -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/orders/all</strong> - Tất cả đơn hàng (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Query Parameters:</h6>
+                    <ul>
+                        <li><code>page</code> - Số trang</li>
+                        <li><code>per_page</code> - Số item/trang</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============ STATS API ============ -->
+        <div class="tab-pane fade" id="stats-api">
+            <h4 class="text-danger mb-3"><i class="bi bi-graph-up"></i> API Thống kê</h4>
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Lưu ý:</strong> API Thống kê yêu cầu quyền Admin.
+            </div>
+            
+            <!-- Thống kê tổng quan -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/stats</strong> - Thống kê tổng quan (Admin)
+                </div>
+                <div class="card-body">
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "total_users": 4,
+    "total_products": 10,
+    "total_orders": 15,
+    "total_revenue": 125000000,
+    "top_products": [
+      {
+        "name": "Laptop Dell Inspiron 15",
+        "total_sold": 10,
+        "total_revenue": 159900000
+      }
+    ],
+    "top_users": [
+      {
+        "username": "nguyenvana",
+        "total_spent": 50000000,
+        "order_count": 5
+      }
+    ]
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ WALLET API ============ -->
+        <div class="tab-pane fade" id="wallet-api">
+            <h4 class="text-info mb-3"><i class="bi bi-wallet2"></i> API Ví & Nạp tiền (VietQR)</h4>
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Thông tin tài khoản:</strong><br>
+                Ngân hàng: <strong>MB Bank</strong><br>
+                Số tài khoản: <strong>0002092885414</strong><br>
+                Tên: <strong>Nguyen Duy Anh</strong><br>
+                Nội dung chuyển khoản có dạng: <strong>NDA + 10 ký tự ngẫu nhiên</strong>
+            </div>
+
+            <!-- Tạo QR nạp tiền -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/wallet/create-qr</strong> - Tạo mã QR VietQR
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Tạo mã QR VietQR để nạp tiền vào ví. Trả về URL ảnh QR và mã giao dịch.</p>
+
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+
+                    <h6>Request Body (JSON):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "amount": 100000
+}</code></pre>
+
+                    <h6>Response (201):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Tạo QR thành công",
+  "data": {
+    "transaction_id": 1,
+    "transaction_code": "DEP-00001",
+    "amount": 100000,
+    "description": "NDA7X9K2M1P4",
+    "qr_url": "https://img.vietqr.io/image/MB-0002092885414...",
+    "bank_id": "MB",
+    "account_no": "0002092885414",
+    "account_name": "Nguyen Duy Anh"
+  }
+}</code></pre>
+
+                    <h6>Response lỗi (400):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": false,
+  "message": "Số tiền tối thiểu 10,000 VND"
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Xác nhận nạp tiền -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <span class="badge bg-light text-dark">POST</span>
+                    <strong>/api/wallet/confirm-deposit/&lt;id&gt;</strong> - Xác nhận nạp tiền
+                </div>
+                <div class="card-body">
+                    <h6>Mô tả:</h6>
+                    <p>Xác nhận giao dịch nạp tiền đã hoàn thành. Cộng tiền vào số dư ví.</p>
+
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Nạp tiền thành công",
+  "data": {
+    "transaction_code": "DEP-00001",
+    "amount": 100000,
+    "new_balance": 150000
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Lịch sử ví -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/wallet/transactions</strong> - Lịch sử giao dịch ví
+                </div>
+                <div class="card-body">
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+
+                    <h6>Query Parameters:</h6>
+                    <ul>
+                        <li><code>page</code> - Số trang (mặc định: 1)</li>
+                        <li><code>per_page</code> - Số item/trang (mặc định: 10)</li>
+                    </ul>
+
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "transaction_code": "DEP-00001",
+        "amount": 100000,
+        "description": "NDA7X9K2M1P4",
+        "status": "completed",
+        "created_at": "2026-04-08T10:00:00"
+      }
+    ],
+    "total": 5,
+    "page": 1,
+    "pages": 1
+  }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Số dư ví -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <span class="badge bg-light text-dark">GET</span>
+                    <strong>/api/wallet/balance</strong> - Lấy số dư ví
+                </div>
+                <div class="card-body">
+                    <h6>Headers:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>Cookie: session=xxx</code></pre>
+
+                    <h6>Response (200):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>{
+  "success": true,
+  "message": "Thành công",
+  "data": {
+    "balance": 150000,
+    "total_deposited": 250000
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ============ TESTING GUIDE ============ -->
+        <div class="tab-pane fade" id="testing">
+            <h4 class="text-secondary mb-3"><i class="bi bi-play-circle"></i> Hướng dẫn Test API</h4>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-terminal"></i> Sử dụng curl</h5>
+                </div>
+                <div class="card-body">
+                    <h6>1. Đăng nhập (tạo session):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>curl -c cookies.txt -X POST http://127.0.0.1:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "admin123"}'</code></pre>
+                    
+                    <h6>2. Lấy danh sách sản phẩm:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>curl -b cookies.txt http://127.0.0.1:5000/api/products</code></pre>
+                    
+                    <h6>3. Tạo đơn hàng:</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>curl -b cookies.txt -X POST http://127.0.0.1:5000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"product_id": 1, "quantity": 2}'</code></pre>
+                    
+                    <h6>4. Xem thống kê (admin):</h6>
+                    <pre class="bg-dark text-light p-3 rounded"><code>curl -b cookies.txt http://127.0.0.1:5000/api/stats</code></pre>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-braces"></i> Sử dụng Postman</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Tạo request mới với method phù hợp (GET/POST/PUT/DELETE)</li>
+                        <li>URL: <code>http://127.0.0.1:5000/api/...</code></li>
+                        <li>Với POST/PUT, chọn tab <strong>Body</strong> → <strong>raw</strong> → định dạng <strong>JSON</strong></li>
+                        <li>Với các API yêu cầu đăng nhập:
+                            <ul>
+                                <li>Cách 1: Import cookie từ trình duyệt đã đăng nhập</li>
+                                <li>Cách 2: Đăng nhập qua POST /api/auth/login trước để lấy session</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-braces-asterisk"></i> Sử dụng JavaScript (fetch)</h5>
+                </div>
+                <div class="card-body">
+                    <pre class="bg-dark text-light p-3 rounded"><code>// Đăng nhập trước (thông qua web form)
+await fetch('http://127.0.0.1:5000/auth/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'username=admin&password=admin123',
+    credentials: 'include'
+});
+
+// Lấy danh sách sản phẩm
+const response = await fetch('http://127.0.0.1:5000/api/products', {
+    credentials: 'include'
+});
+const data = await response.json();
+console.log(data);
+
+// Tạo đơn hàng
+const order = await fetch('http://127.0.0.1:5000/api/orders', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({product_id: 1, quantity: 1}),
+    credentials: 'include'
+});
+const orderData = await order.json();
+console.log(orderData);</code></pre>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- HTTP Status Codes -->
+    <div class="mt-5">
+        <h4 class="mb-3"><i class="bi bi-info-circle"></i> HTTP Status Codes</h4>
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Code</th>
+                    <th>Mô tả</th>
+                    <th>Khi nào sử dụng</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge bg-success">200</span></td>
+                    <td>OK</td>
+                    <td>Thành công, trả về dữ liệu</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-success">201</span></td>
+                    <td>Created</td>
+                    <td>Tạo mới thành công (user, product, order)</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-warning text-dark">400</span></td>
+                    <td>Bad Request</td>
+                    <td>Dữ liệu đầu vào không hợp lệ</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-warning text-dark">401</span></td>
+                    <td>Unauthorized</td>
+                    <td>Chưa đăng nhập</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-danger">403</span></td>
+                    <td>Forbidden</td>
+                    <td>Không có quyền truy cập</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-danger">404</span></td>
+                    <td>Not Found</td>
+                    <td>Không tìm thấy tài nguyên</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-danger">409</span></td>
+                    <td>Conflict</td>
+                    <td>Trùng lặp dữ liệu (username, email)</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-danger">500</span></td>
+                    <td>Internal Server Error</td>
+                    <td>Lỗi phía server</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
